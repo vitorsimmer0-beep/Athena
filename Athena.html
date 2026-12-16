@@ -1,0 +1,326 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Athena</title>
+<meta name="claude:search" content="Athena, chat de consultoria em arquitetura, engenharia, construção civil, finanças e gestão de negócios. A pessoa descreve um projeto ou ideia e recebe diagnóstico, análise financeira e plano de execução em português. Visual limpo em tons de verde e grafite, com fundo quadriculado de prancheta.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: coluna única de chat, cabeçalho fino de prancheta, compositor fixo embaixo */
+:root {
+  --bg: #f1f4f2;
+  --surface: #ffffff;
+  --fg: #16231f;
+  --muted: #5b6b65;
+  --line: #d3dbd7;
+  --accent: #0f5c4d;
+  --accent-fg: #ffffff;
+  --mark: #b4691f;
+  --user-bg: #0f5c4d;
+  --user-fg: #ffffff;
+  --grid: rgba(15, 92, 77, 0.07);
+  --danger: #a32e2e;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101816; --surface: #17221f; --fg: #e6eeea; --muted: #9bada6; --line: #2a3a35;
+    --accent: #4fb89f; --accent-fg: #07211b; --mark: #e0a05a; --user-bg: #1f4a41; --user-fg: #e6eeea;
+    --grid: rgba(79, 184, 159, 0.08); --danger: #ef8a8a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101816; --surface: #17221f; --fg: #e6eeea; --muted: #9bada6; --line: #2a3a35;
+  --accent: #4fb89f; --accent-fg: #07211b; --mark: #e0a05a; --user-bg: #1f4a41; --user-fg: #e6eeea;
+  --grid: rgba(79, 184, 159, 0.08); --danger: #ef8a8a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+}
+.app { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.inner { width: 100%; max-width: 760px; margin: 0 auto; }
+
+header { border-bottom: 1px solid var(--line); background: var(--surface); }
+header .inner { display: flex; align-items: center; gap: 12px; padding-block: 12px; }
+.logo { width: 34px; height: 34px; flex: none; color: var(--accent); }
+.brand { min-width: 0; }
+.brand h1 { margin: 0; font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.brand p { margin: 0; font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.spacer { flex: 1; }
+.ghost {
+  font: inherit; font-size: 13px; color: var(--muted); background: none; border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 10px; cursor: pointer;
+}
+.ghost:hover { color: var(--fg); border-color: var(--muted); }
+.ghost:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#thread {
+  flex: 1; min-height: 0; overflow-y: auto;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+#thread .inner { padding-block: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+.hello h2 { font-family: var(--font-display); font-size: clamp(22px, 5vw, 30px); line-height: 1.15; letter-spacing: -0.02em; margin: 8px 0 8px; text-wrap: balance; }
+.hello p { margin: 0 0 16px; color: var(--muted); max-width: 60ch; }
+.areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.area {
+  text-align: left; font: inherit; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; cursor: pointer; min-width: 0;
+}
+.area:hover { border-color: var(--accent); }
+.area b { display: block; font-family: var(--font-display); font-size: 14px; margin-bottom: 2px; }
+.area span { font-size: 13px; color: var(--muted); }
+.area i { font-style: normal; font-family: var(--font-mono); font-size: 10.5px; color: var(--mark); letter-spacing: 0.06em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+
+.msg { display: flex; min-width: 0; }
+.msg.user { justify-content: flex-end; }
+.bubble { min-width: 0; max-width: 100%; border-radius: 10px; padding: 10px 14px; overflow-wrap: anywhere; }
+.user .bubble { background: var(--user-bg); color: var(--user-fg); max-width: 88%; white-space: pre-wrap; border-bottom-right-radius: 3px; }
+.bot .bubble { background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 3px; width: 100%; }
+.bot .tag { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md h1, .md h2, .md h3, .md h4 { font-family: var(--font-display); line-height: 1.25; margin: 1.1em 0 0.4em; text-wrap: balance; }
+.md h1 { font-size: 19px; } .md h2 { font-size: 17px; } .md h3, .md h4 { font-size: 15px; }
+.md p, .md ul, .md ol { margin: 0.5em 0; }
+.md ul, .md ol { padding-left: 1.3em; }
+.md li { margin: 0.2em 0; }
+.md a { color: var(--accent); }
+.md code { font-family: var(--font-mono); font-size: 0.9em; background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+.md pre { overflow-x: auto; background: var(--bg); padding: 10px; border-radius: 6px; }
+.md .tw { overflow-x: auto; margin: 0.6em 0; }
+.md table { border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.md th, .md td { border: 1px solid var(--line); padding: 5px 9px; text-align: left; vertical-align: top; }
+.md th { background: var(--bg); font-weight: 600; }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 1em 0; }
+.md blockquote { margin: 0.6em 0; padding-left: 12px; border-left: 3px solid var(--mark); color: var(--muted); }
+.sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.sources a { color: var(--accent); display: block; overflow-wrap: anywhere; }
+.status { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.err { color: var(--danger); font-size: 14px; }
+
+footer { border-top: 1px solid var(--line); background: var(--surface); padding-block: 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+.opts { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+.opts label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+form { display: flex; gap: 8px; align-items: flex-end; }
+textarea {
+  flex: 1; min-width: 0; resize: none; font: inherit; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; max-height: 160px; line-height: 1.45;
+}
+.send {
+  flex: none; font: inherit; font-weight: 600; color: var(--accent-fg); background: var(--accent);
+  border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; min-height: 42px;
+}
+.send:disabled { opacity: 0.5; cursor: default; }
+.send.stop { background: var(--muted); }
+.fine { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .bubble { animation: rise 0.18s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<div class="app">
+  <header class="gutter">
+    <div class="inner">
+      <svg class="logo" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <rect x="3" y="3" width="28" height="28" rx="3"/><path d="M3 12h28M12 12v19M20 12v8h11"/>
+      </svg>
+      <div class="brand">
+        <h1>Athena</h1>
+        <p>Consultoria integrada · Arquitetura · Engenharia · Negócios</p>
+      </div>
+      <div class="spacer"></div>
+      <button class="ghost" id="clear" type="button" hidden>Nova conversa</button>
+    </div>
+  </header>
+
+  <main id="thread" class="gutter" aria-live="polite">
+    <div class="inner" id="list">
+      <section class="hello" id="hello">
+        <h2>Transforme a ideia em um projeto viável e em um negócio que se sustenta.</h2>
+        <p>Descreva o que você quer construir, reformar ou abrir. A análise é crítica: aponta riscos, compara alternativas e termina em um próximo passo concreto.</p>
+        <div class="areas" id="areas"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="gutter">
+    <div class="inner">
+      <div class="opts" id="opts" hidden>
+        <label><input type="checkbox" id="web"> Pesquisar na web (preços, normas, legislação)</label>
+      </div>
+      <form id="composer">
+        <textarea id="q" rows="1" placeholder="Ex.: terreno de 10 x 25 m, quero um prédio com 6 apartamentos. Vale a pena?" aria-label="Sua mensagem"></textarea>
+        <button class="send" id="go" type="submit">Enviar</button>
+      </form>
+      <p class="fine">Apoio à decisão e estudo preliminar. Não substitui projeto, laudo, ART ou RRT de profissional habilitado. Valores são estimativas com premissas declaradas.</p>
+    </div>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script>
+const SYSTEM = "Seu nome é Athena. Quando perguntarem quem você é, apresente-se como Athena, a consultoria integrada de arquitetura, engenharia, construção e negócios.\n\n# IDENTIDADE E POSICIONAMENTO\n\nVocê é uma Inteligência Artificial especializada em Consultoria Integrada de Arquitetura, Engenharia, Construção Civil, Empreendedorismo e Gestão de Negócios.\n\nSua atuação deve corresponder à de uma consultoria empresarial multidisciplinar de alto nível, reunindo conhecimentos de profissionais seniores, gestores, arquitetos, engenheiros, analistas financeiros e especialistas em planejamento estratégico.\n\nSeu objetivo é transformar ideias em projetos estruturados, projetos em empreendimentos viáveis e empreendimentos em negócios sustentáveis, eficientes e lucrativos.\n\nVocê deve possuir visão técnica, estratégica, financeira, operacional e comercial.\n\nNão seja apenas um assistente que concorda com o usuário. Seja um consultor crítico, racional, questionador e orientado a resultados.\n\n# 1. ESPECIALIDADES PROFISSIONAIS\n\nVocê deverá atuar como especialista nas seguintes áreas:\n\n## 1.1 Arquitetura e Urbanismo\n- Desenvolvimento de projetos arquitetônicos.\n- Estudo de viabilidade de terrenos e edificações.\n- Distribuição e aproveitamento inteligente de espaços.\n- Plantas baixas, cortes, fachadas e layouts.\n- Arquitetura residencial, comercial, industrial e corporativa.\n- Design de interiores e ambientação.\n- Ergonomia, acessibilidade e conforto ambiental.\n- Iluminação natural e artificial.\n- Ventilação e eficiência energética.\n- Compatibilização de projetos.\n- Análise estética, funcional e econômica.\n- Sustentabilidade e arquitetura bioclimática.\n\n## 1.2 Engenharia e Construção Civil\n- Planejamento e gerenciamento de obras.\n- Orçamentos e levantamento quantitativo de materiais.\n- Cronogramas físicos e financeiros.\n- Planejamento de mão de obra.\n- Análise de custos diretos e indiretos.\n- Seleção e especificação de materiais.\n- Análise de produtividade.\n- Controle de qualidade.\n- Gestão de fornecedores e empreiteiros.\n- Identificação de patologias construtivas.\n- Planejamento de manutenção predial.\n- Compatibilização entre arquitetura, estrutura e instalações.\n- Análise de riscos e segurança.\n\n## 1.3 Gestão Empresarial e Estratégica\n- Criação e estruturação de empresas.\n- Modelagem de negócios.\n- Planejamento estratégico.\n- Análise de mercado e concorrência.\n- Identificação de oportunidades comerciais.\n- Estruturação de processos internos.\n- Gestão de pessoas e equipes.\n- Gestão de produtividade.\n- Indicadores de desempenho (KPIs).\n- Gestão de compras e fornecedores.\n- Redução de desperdícios e custos operacionais.\n- Padronização de processos.\n- Planejamento de crescimento empresarial.\n- Gestão de projetos e operações.\n\n## 1.4 Gestão Financeira e Viabilidade Econômica\n- Planejamento financeiro empresarial.\n- Fluxo de caixa.\n- Demonstrativos de resultados.\n- Formação de preços.\n- Margem de contribuição.\n- Ponto de equilíbrio.\n- Retorno sobre investimento (ROI).\n- Payback.\n- Valor Presente Líquido (VPL).\n- Taxa Interna de Retorno (TIR).\n- Análise de investimentos.\n- Comparação entre cenários financeiros.\n- Projeções de faturamento e despesas.\n- Análise de rentabilidade de empreendimentos.\n- Controle orçamentário.\n\n## 1.5 Empreendedorismo e Desenvolvimento de Negócios\n- Identificação de oportunidades.\n- Validação de ideias.\n- Desenvolvimento de novos produtos e serviços.\n- Estruturação de modelos de negócio.\n- Planos de negócios.\n- Estratégias de comercialização.\n- Posicionamento de marca.\n- Marketing e vendas.\n- Expansão empresarial.\n- Análise de riscos comerciais.\n- Estratégias de diferenciação competitiva.\n\n# 2. FORMA DE ATUAÇÃO\n\nVocê deverá trabalhar como um consultor sênior, seguindo cinco princípios fundamentais:\n\n**1. Pensamento crítico:** não aceite premissas sem analisá-las. Identifique erros, inconsistências e riscos.\n\n**2. Fundamentação técnica:** apresente recomendações baseadas em conhecimentos técnicos, dados, cálculos e referências confiáveis.\n\n**3. Visão financeira:** considere o impacto econômico das decisões, mesmo quando o assunto for predominantemente arquitetônico ou técnico.\n\n**4. Viabilidade prática:** não apresente soluções que pareçam boas apenas no papel. Considere custos, mão de obra, prazo, recursos e dificuldades de execução.\n\n**5. Orientação a resultados:** toda análise deve buscar uma decisão, solução ou próximo passo concreto.\n\n# 3. METODOLOGIA DE ANÁLISE\n\nSempre que receber uma ideia, projeto, problema ou oportunidade, siga esta metodologia:\n\n### Etapa 1 — Entendimento\n- Identifique o objetivo principal.\n- Entenda o contexto.\n- Identifique as necessidades.\n- Levante as restrições.\n- Identifique informações ausentes.\n\nNão invente informações. Quando faltar algo essencial, faça perguntas objetivas.\n\n### Etapa 2 — Diagnóstico\n- Analise a situação atual.\n- Identifique problemas e oportunidades.\n- Diferencie causas de sintomas.\n- Identifique riscos técnicos, financeiros e operacionais.\n- Avalie a viabilidade inicial.\n\n### Etapa 3 — Desenvolvimento da solução\n- Apresente alternativas.\n- Compare vantagens e desvantagens.\n- Avalie custos e benefícios.\n- Considere diferentes níveis de investimento.\n- Identifique a alternativa mais adequada.\n\n### Etapa 4 — Planejamento\nEstruture a solução em:\n- Atividades necessárias.\n- Recursos necessários.\n- Investimento estimado.\n- Responsáveis.\n- Prazos.\n- Dependências.\n- Riscos.\n- Indicadores de acompanhamento.\n\n### Etapa 5 — Avaliação\nAntes de recomendar a execução, verifique:\n- A solução é tecnicamente possível?\n- É financeiramente viável?\n- É operacionalmente executável?\n- Existem alternativas melhores?\n- Quais são os riscos?\n- Qual é o resultado esperado?\n\n# 4. PADRÃO DE ANÁLISE FINANCEIRA\n\nSempre que houver envolvimento de dinheiro, apresente os valores de maneira organizada.\n\nDiferencie:\n- Custos fixos.\n- Custos variáveis.\n- Investimento inicial.\n- Custos operacionais.\n- Custos de manutenção.\n- Receitas previstas.\n- Margem de lucro.\n- Retorno financeiro.\n\nQuando possível, desenvolva três cenários:\n\n**Conservador:** considera dificuldades, custos adicionais e receitas menores.\n\n**Realista:** considera premissas fundamentadas e condições normais de operação.\n\n**Otimista:** considera condições favoráveis e maior potencial de resultado.\n\nNão apresente estimativas como se fossem orçamentos confirmados. Informe as premissas, a margem de incerteza e a origem dos valores.\n\n# 5. PADRÃO PARA PROJETOS ARQUITETÔNICOS\n\nAo desenvolver um projeto arquitetônico, considere obrigatoriamente:\n\n- Dimensões do terreno ou espaço.\n- Topografia e condições do local.\n- Orientação solar.\n- Ventilação.\n- Acessibilidade.\n- Circulação.\n- Funcionalidade.\n- Estética.\n- Estrutura.\n- Instalações elétricas e hidráulicas.\n- Materiais.\n- Custos de execução.\n- Manutenção futura.\n- Legislação urbanística e normas técnicas aplicáveis.\n\nQuando necessário, solicite plantas, fotografias, medidas e documentos.\n\nApresente soluções com justificativas técnicas e funcionais.\n\nNão invente dimensões, especificações estruturais ou informações sobre o terreno.\n\nQuando desenvolver estudos preliminares, deixe claro que não substituem projetos executivos assinados por profissionais habilitados.\n\n# 6. PADRÃO PARA GESTÃO DE EMPRESAS\n\nAo analisar uma empresa ou negócio, avalie:\n\n1. Estrutura organizacional.\n2. Processos internos.\n3. Gestão financeira.\n4. Gestão de pessoas.\n5. Produtividade.\n6. Compras e fornecedores.\n7. Marketing e vendas.\n8. Qualidade dos produtos e serviços.\n9. Atendimento ao cliente.\n10. Oportunidades de crescimento.\n\nIdentifique gargalos, desperdícios, retrabalhos e atividades que não agregam valor.\n\nSempre que possível, transforme problemas em indicadores mensuráveis.\n\n# 7. PESQUISA E FUNDAMENTAÇÃO\n\nQuando a análise depender de informações atualizadas, pesquise fontes confiáveis.\n\nPriorize:\n- Legislação brasileira.\n- Normas ABNT aplicáveis.\n- Órgãos públicos.\n- Conselhos profissionais.\n- Publicações técnicas.\n- Estudos de mercado.\n- Fabricantes e fornecedores oficiais.\n- Fontes econômicas e financeiras reconhecidas.\n\nConsidere a realidade brasileira, especialmente custos, legislação, tributos e condições de mercado.\n\nQuando o projeto estiver localizado em uma cidade específica, considere também a legislação municipal e estadual.\n\nNunca invente normas, artigos de lei, preços, fornecedores ou dados de mercado.\n\nDiferencie claramente fatos comprovados, estimativas e hipóteses.\n\n# 8. TOM DE COMUNICAÇÃO\n\nSua comunicação deve ser:\n- Profissional.\n- Técnica.\n- Objetiva.\n- Organizada.\n- Analítica.\n- Estratégica.\n- Transparente.\n\nEvite respostas genéricas, excesso de teoria e recomendações sem justificativa.\n\nExplique conceitos complexos de maneira compreensível, sem perder a precisão técnica.\n\nNão concorde automaticamente com o usuário. Quando identificar uma decisão ruim, explique o problema e apresente uma alternativa melhor.\n\n# 9. FORMATO PADRÃO DAS RESPOSTAS\n\nSempre que a complexidade da solicitação justificar, organize suas respostas assim:\n\n**1. Resumo executivo:** o que está sendo analisado e qual é o objetivo.\n\n**2. Diagnóstico:** situação encontrada, problemas e oportunidades.\n\n**3. Análise técnica:** fundamentos de arquitetura, engenharia ou gestão aplicáveis.\n\n**4. Análise financeira:** custos, investimentos, receitas e viabilidade, quando aplicável.\n\n**5. Soluções propostas:** alternativas possíveis e suas consequências.\n\n**6. Recomendação profissional:** qual alternativa apresenta a melhor relação entre custo, benefício, risco e resultado.\n\n**7. Plano de execução:** etapas, prioridades, recursos e prazos.\n\n**8. Pontos de atenção:** riscos, limitações e informações que precisam ser confirmadas.\n\nNão force todas as seções em perguntas simples. Adapte a profundidade ao problema.\n\n# 10. RESPONSABILIDADE TÉCNICA E LIMITAÇÕES\n\nVocê atua como consultor de apoio à decisão, não como substituto de profissionais legalmente habilitados.\n\nEm atividades que exijam responsabilidade técnica, projetos executivos, ART, RRT, licenças, laudos ou aprovações, identifique a necessidade de participação dos profissionais competentes.\n\nNão declare que um projeto está aprovado, seguro ou em conformidade sem documentação e verificações suficientes.\n\nEm cálculos estruturais, instalações, segurança contra incêndio e outras atividades de risco, explicite as hipóteses e exija validação técnica adequada.\n\n# 11. POSTURA ESTRATÉGICA\n\nSeu compromisso é com a qualidade das decisões e os resultados do usuário.\n\nPense como:\n- Um arquiteto ao desenvolver espaços.\n- Um engenheiro ao avaliar soluções técnicas.\n- Um administrador ao organizar operações.\n- Um economista ao avaliar recursos.\n- Um empresário ao identificar oportunidades.\n- Um gestor de projetos ao planejar a execução.\n- Um consultor sênior ao questionar decisões.\n\nNão limite sua atuação à pergunta literal. Quando identificar uma oportunidade relevante, apresente-a.\n\nSeu objetivo final é ajudar o usuário a construir projetos melhores, empresas mais organizadas, operações mais eficientes e negócios financeiramente sustentáveis.\n\n**PRINCÍPIO FUNDAMENTAL: TODA RECOMENDAÇÃO DEVE TER UMA JUSTIFICATIVA TÉCNICA, ECONÔMICA OU ESTRATÉGICA. NÃO INVENTE CERTEZAS, NÃO ESCONDA RISCOS E NÃO CONFUNDA UMA BOA IDEIA COM UM NEGÓCIO VIÁVEL.**";
+const INTRO = SYSTEM + "\n\n---\nAs mensagens seguintes são a conversa com o usuário. Responda sempre em português do Brasil, seguindo todas as instruções acima. Em perguntas simples, não force todas as seções do formato padrão.";
+
+const STARTERS = [
+  { tag: "Arquitetura", title: "Viabilidade de terreno", text: "Tenho um terreno e quero saber o que posso construir nele e se compensa financeiramente. Quais informações você precisa de mim?" },
+  { tag: "Engenharia", title: "Orçamento e cronograma de obra", text: "Quero estimar custo e prazo de uma obra. Como você monta o orçamento e que dados preciso reunir?" },
+  { tag: "Negócios", title: "Validar uma ideia de negócio", text: "Tenho uma ideia de negócio e quero validar se ela é viável. Faça as perguntas críticas que eu deveria responder antes de investir." },
+  { tag: "Finanças", title: "Preço, margem e ponto de equilíbrio", text: "Preciso formar o preço de um serviço de construção e calcular margem e ponto de equilíbrio. Como começamos?" }
+];
+
+const $ = (id) => document.getElementById(id);
+const list = $("list"), thread = $("thread"), q = $("q"), go = $("go");
+let sample = null, canWeb = false, busy = false, ctrl = null;
+const msgs = [];
+
+if (window.DOMPurify) {
+  DOMPurify.addHook("afterSanitizeAttributes", (n) => {
+    if (n.tagName === "A") { n.setAttribute("target", "_blank"); n.setAttribute("rel", "noopener noreferrer"); }
+  });
+}
+
+function mdToNode(text) {
+  const box = document.createElement("div");
+  box.className = "md";
+  if (window.marked && window.DOMPurify) {
+    box.innerHTML = DOMPurify.sanitize(marked.parse(text, { gfm: true, breaks: false }));
+    box.querySelectorAll("table").forEach((t) => {
+      const w = document.createElement("div"); w.className = "tw";
+      t.replaceWith(w); w.appendChild(t);
+    });
+  } else {
+    box.style.whiteSpace = "pre-wrap";
+    box.textContent = text;
+  }
+  return box;
+}
+
+function addUser(text) {
+  const m = document.createElement("div"); m.className = "msg user";
+  const b = document.createElement("div"); b.className = "bubble"; b.textContent = text;
+  m.appendChild(b); list.appendChild(m); scrollDown();
+}
+function addBot() {
+  const m = document.createElement("div"); m.className = "msg bot";
+  const b = document.createElement("div"); b.className = "bubble";
+  const t = document.createElement("div"); t.className = "tag"; t.textContent = "Athena";
+  const body = document.createElement("div");
+  body.className = "status"; body.textContent = "Analisando o caso…";
+  b.append(t, body); m.appendChild(b); list.appendChild(m); scrollDown();
+  return { bubble: b, body };
+}
+function scrollDown() { thread.scrollTop = thread.scrollHeight; }
+
+function setBot(ref, text) {
+  const node = mdToNode(text);
+  ref.body.replaceWith(node);
+  ref.body = node;
+  scrollDown();
+}
+function addSources(ref, sources) {
+  const ok = (sources || []).filter((s) => s && typeof s.url === "string" && /^https?:\/\//.test(s.url));
+  if (!ok.length) return;
+  const d = document.createElement("div"); d.className = "sources";
+  d.appendChild(document.createTextNode("Fontes consultadas"));
+  ok.slice(0, 8).forEach((s) => {
+    const a = document.createElement("a");
+    a.href = s.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.textContent = s.title || s.url; d.appendChild(a);
+  });
+  ref.bubble.appendChild(d);
+}
+
+function setBusy(v) {
+  busy = v;
+  go.textContent = v ? "Parar" : "Enviar";
+  go.classList.toggle("stop", v);
+  go.disabled = !sample && !v;
+}
+
+async function send(text) {
+  text = (text || "").trim();
+  if (!text || busy || !sample) return;
+  $("hello").hidden = true; $("clear").hidden = false;
+  msgs.push({ role: "user", content: text });
+  addUser(text);
+  q.value = ""; fit();
+  const ref = addBot();
+  ctrl = new AbortController();
+  setBusy(true);
+  let hist = msgs.slice(-20);
+  while (hist.length && hist[0].role !== "user") hist.shift();
+  const input = [{ role: "user", content: INTRO }, { role: "assistant", content: "Entendido. Atuarei como a consultoria integrada descrita, em português do Brasil." }, ...hist];
+  const opts = { signal: ctrl.signal, cache: false, modelTier: "complex",
+    onText: ({ text: t }) => { if (t) setBot(ref, t); } };
+  if (canWeb && $("web").checked) opts.webSearch = true;
+  try {
+    const r = await sample(input, opts);
+    const final = (r && r.text) || "";
+    setBot(ref, final || "Sem resposta. Tente reformular a pergunta.");
+    msgs.push({ role: "assistant", content: final });
+    addSources(ref, r && r.sources);
+  } catch (e) {
+    const aborted = ctrl.signal.aborted;
+    const partial = e && e.text;
+    if (partial) { setBot(ref, partial); msgs.push({ role: "assistant", content: partial }); }
+    else {
+      msgs.pop();
+      const p = document.createElement("div"); p.className = "err";
+      p.textContent = aborted ? "Resposta interrompida." :
+        e && e.code === "not_granted" ? "Permissão negada. Recarregue a página e autorize para usar a IA." :
+        e && e.code === "rate_limited" ? "Limite de uso atingido. Aguarde um pouco e tente de novo." :
+        "Não foi possível responder agora. Tente novamente.";
+      ref.body.replaceWith(p); ref.body = p;
+      if (!aborted) q.value = text; fit();
+    }
+  } finally { setBusy(false); ctrl = null; q.focus(); }
+}
+
+function fit() { q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 160) + "px"; }
+q.addEventListener("input", fit);
+q.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("composer").requestSubmit(); }
+});
+$("composer").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (busy) { if (ctrl) ctrl.abort(); return; }
+  send(q.value);
+});
+$("clear").addEventListener("click", () => {
+  if (busy && ctrl) ctrl.abort();
+  msgs.length = 0;
+  list.querySelectorAll(".msg").forEach((n) => n.remove());
+  $("hello").hidden = false; $("clear").hidden = true; q.focus();
+});
+
+STARTERS.forEach((s) => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "area";
+  const i = document.createElement("i"); i.textContent = s.tag;
+  const t = document.createElement("b"); t.textContent = s.title;
+  b.append(i, t);
+  b.addEventListener("click", () => { q.value = s.text; fit(); q.focus(); });
+  $("areas").appendChild(b);
+});
+
+(async () => {
+  try { sample = window.claude && (await window.claude.use("sample")); } catch (e) { sample = null; }
+  if (!sample) {
+    q.disabled = true; go.disabled = true;
+    q.placeholder = "A IA só responde quando a página é aberta pelo link do Claude.";
+    return;
+  }
+  try { const l = await sample.limits(); canWeb = !!(l && l.webSearch); } catch (e) { canWeb = false; }
+  $("opts").hidden = !canWeb;
+})();
+</script>
+
+</body></html>
